@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  font-size: 21px;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/* Judul besar memakai font display (Fraunces) */
+h1,
+h2 {
+  @apply font-display;
+  font-optical-sizing: auto;
+}
+
+:focus-visible {
+  @apply outline-none ring-2 ring-brand-400 ring-offset-2;
+}
+
+/* Slim, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+@layer components {
+  /* ---------- efek tekan (dipakai tombol, menu, kartu) ---------- */
+  .pressable {
+    @apply relative overflow-hidden select-none transition-all duration-150 ease-out active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .ripple-dot {
+    @apply pointer-events-none absolute rounded-full bg-current animate-ripple;
+  }
+
+  /* ---------- form ---------- */
+  .input-field {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400;
+  }
+  .input {
+    @apply input-field;
+  }
+  .input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/10;
+  }
+  .field-label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .field-error {
+    @apply mt-1 text-xs font-medium text-red-600;
+  }
+
+  /* ---------- tombol ---------- */
+  .btn {
+    @apply relative overflow-hidden select-none inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-150 ease-out active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lift active:translate-y-0 active:shadow-press disabled:hover:translate-y-0;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 active:shadow-press;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white shadow-sm shadow-red-600/20 hover:bg-red-700 active:shadow-press;
+  }
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-100 active:bg-slate-200;
+  }
+
+  /* ---------- kartu & badge ---------- */
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft transition-shadow duration-200;
+  }
+  .card-hover {
+    @apply hover:shadow-md hover:border-slate-300/80;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .stat-card {
+    @apply card relative overflow-hidden p-5 before:absolute before:inset-x-0 before:top-0 before:h-1 before:content-[''];
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-scale-in {
+  animation: scale-in 0.16s ease-out;
+}
+
+/* Hormati pengaturan "kurangi animasi" di perangkat pengguna */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- efek mengkilap (shine) ---------- */
+
+/* Teks judul: kilau cahaya lewat dari kiri ke kanan */
+@keyframes text-shine {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+.shine-text {
+  background-image: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #ffffff 40%,
+    #93c5fd 50%,
+    #ffffff 60%,
+    #ffffff 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: text-shine 4s linear infinite;
+}
+
+/* Tombol: garis cahaya miring yang menyapu tombol */
+@keyframes btn-shine {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(350%) skewX(-20deg);
+  }
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  animation: btn-shine 3s ease-in-out infinite;
+}
+
+/* hormati pengguna yang mematikan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  .shine-text {
+    animation: none;
+    -webkit-text-fill-color: #ffffff;
+    background: none;
+  }
+  .btn-shine::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Kilau pada logo: garis cahaya hanya muncul di dalam bentuk logo */
+@keyframes logo-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  60%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+.shine-logo {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.shine-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    110deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  -webkit-mask-image: var(--logo-mask);
+  mask-image: var(--logo-mask);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  animation: logo-shine 3.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine-logo::after {
+    animation: none;
+    display: none;
+  }
+}
