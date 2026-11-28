@@ -36,7 +36,7 @@ Backend API untuk Sistem Penerimaan Murid Baru (SPMB) Online SMA Muhammadiyah So
 
 4. **Migrasi Database**:
    ```
-   database/db_kepegawaian_sma.sql
+   database/db_kepegawaian.sql
    ```
 
 5. **Install dependency**:
