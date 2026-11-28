@@ -16,8 +16,8 @@
 
 
 -- Dumping database structure for db_kepegawaian
-CREATE DATABASE IF NOT EXISTS `db_kepegawaian_sma_v2` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `db_kepegawaian_sma_v2`;
+CREATE DATABASE IF NOT EXISTS `db_kepegawaian` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `db_kepegawaian`;
 
 -- Dumping structure for table db_kepegawaian.jabatans
 CREATE TABLE IF NOT EXISTS `jabatans` (
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS `mata_pelajarans` (
   `kode` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `mata_pelajarans_kode_unique` (`kode`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Data exporting was unselected.
 
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS `pegawais` (
   KEY `pegawais_mapel_id_foreign` (`mapel`) USING BTREE,
   CONSTRAINT `pegawais_jabatan_id_foreign` FOREIGN KEY (`jabatan`) REFERENCES `jabatans` (`id`) ON DELETE CASCADE,
   CONSTRAINT `pegawais_mapel_id_foreign` FOREIGN KEY (`mapel`) REFERENCES `mata_pelajarans` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Data exporting was unselected.
 
@@ -122,32 +122,16 @@ CREATE TABLE IF NOT EXISTS `pengguna` (
   `role` enum('admin','user') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'user',
   `status_aktif` tinyint(1) DEFAULT '1',
   `last_login_at` datetime DEFAULT NULL,
-  `email_verified_at` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `deleted_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `email` (`email`),
+  UNIQUE KEY `email` (`email`) USING BTREE,
   KEY `idx_role` (`role`),
   KEY `idx_email` (`email`),
   KEY `idx_status_aktif` (`status_aktif`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Data exporting was unselected.
-
--- ============================================
--- Seed: Default Admin Account
--- ============================================
-INSERT INTO `pengguna` (`nama`, `foto`, `email`, `whatsapp`, `password`, `role`)
-VALUES (
-  'Admin',
-  'admin@email.com',
-  '08123456789',
-  '$2y$10$OeOySJqnrqShFOY5JotWk.CoNvbuK8fHzv1/.GvPZU9bZDK3S.wpq', -- admin1234
-  'admin'
-) ON DUPLICATE KEY UPDATE `id`=`id`;
-
-SET FOREIGN_KEY_CHECKS = 1;
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
