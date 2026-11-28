@@ -11,7 +11,7 @@ class JabatanValidator
         $validator = ValidatorFactory::make();
 
         $validation = $validator->make($data, [
-            'nama' => 'required|min:5|max:50',
+            'nama' => 'required|min:1|max:50',
             'kode' => 'required|min:1|max:5|unique:jabatans,kode'
         ]);
         $validation->validate();
@@ -25,7 +25,7 @@ class JabatanValidator
 
         $rules = [];
         if (array_key_exists('nama', $data)) {
-            $rules['nama'] = 'required|min:5|max:50';
+            $rules['nama'] = 'required|min:1|max:50';
         }
         if (array_key_exists('kode', $data)) {
             $rules['kode'] = 'required|min:1|max:5|unique:jabatans,kode,' . $id;
