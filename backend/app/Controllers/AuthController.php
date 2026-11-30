@@ -143,8 +143,8 @@ class AuthController
 
     public function update()
     {
-        $user = AuthMiddleware::authenticate();
-        $userId = $user->id;
+        $userId = AuthMiddleware::authenticate()->id;
+        $currentUser = PenggunaModel::find($userId);
 
         [$data, $_FILES] = request_parse_body();
 
@@ -152,7 +152,6 @@ class AuthController
         $validator = new AuthValidator()->update($data, $userId);
 
         // validasi password saat ini
-        $currentUser = PenggunaModel::find($userId);
         if (!password_verify($data['current_password'], $currentUser['password'])) {
             Response::error('Password saat ini salah.', null, 401);
         }
@@ -166,19 +165,16 @@ class AuthController
         // update gambar jika ada dan masukin ke db
         if ($_FILES) {
 
-            // cek foto lama
-            if ($user['foto']) {
-                Upload::deleteFile('uploads/pengguna/' . $user['foto']);
-            }
-
             $fileName = new Upload()->uploadImage('foto', 'pengguna');
 
-            if (!$fileName['success'] == true) {
-                Response::error('Validasi foto gagal.', $fileName['error']);
+            if (!$fileName['success']) {
+                Response::error($fileName['error']);
             }
 
             $validatedData['foto'] = $fileName['fileName'];
         }
+
+        if ($currentUser['foto']) Upload::deleteFile('uploads/pengguna/' . $currentUser['foto']);
 
         $currentUser->update($validatedData);
 

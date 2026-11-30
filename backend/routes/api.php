@@ -2,7 +2,7 @@
 // Auth
 $router->post('/api/v1/auth/login', 'App\Controllers\AuthController', 'login');
 $router->get('/api/v1/auth/me', 'App\Controllers\AuthController', 'me');
-$router->patch('/api/v1/auth/update', 'App\Controllers\AuthController', 'update' );
+$router->patch('/api/v1/auth/update', 'App\Controllers\AuthController', 'update');
 
 // User Management (Admin Only)
 $router->post('/api/v1/user', 'App\Controllers\UserController', 'register');

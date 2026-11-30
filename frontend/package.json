@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --fix src"
   },
   "dependencies": {
     "axios": "^1.7.7",
@@ -17,6 +19,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.6.0",
+    "oxlint": "^1.95.0",
     "postcss": "^8.5.28",
     "tailwindcss": "^3.4.19",
     "vite": "^8.4.0"

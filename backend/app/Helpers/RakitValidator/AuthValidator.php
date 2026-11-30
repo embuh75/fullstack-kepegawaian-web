@@ -15,8 +15,7 @@ class AuthValidator
             'email' => 'required|email|min:5|max:50|unique:pengguna,email',
             'whatsapp' => ['required', 'regex:/^(08|628|\+628)[0-9]{7,11}$/', 'unique:pengguna,whatsapp'],
             'password' => 'required|alpha_num|min:8|max:24',
-            'confirm_password' => 'required|same:password',
-            'role' => 'required|in:admin,user'
+            'role' => 'in:admin,user|default:user'
         ]);
         $validation->validate();
 
@@ -43,16 +42,10 @@ class AuthValidator
             $rules['whatsapp'] = ['required', 'regex:/^(08|628|\+628)[0-9]{7,11}$/', 'unique:pengguna,whatsapp,' . $id];
         }
         if (array_key_exists('new_password', $data)) {
-            $rules['new_password'] = 'required|min:5|max:150';
-        }
-        if (array_key_exists('confirm_new_password', $data)) {
-            $rules['confirm_new_password'] = 'required|min:5|max:150';
-        }
-        if (array_key_exists('current_password', $data)) {
-            $rules['current_password'] = 'required|min:5|max:150';
+            $rules['password'] = 'required|min:5|max:150';
         }
         if (array_key_exists('role', $data)) {
-            $rules['role'] = 'required|min:5|max:150';
+            $rules['role'] = 'in:admin,user|default:user';
         }
 
         $validation = $validator->make($data, $rules);

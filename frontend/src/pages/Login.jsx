@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, React } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Button from "../components/Button";
@@ -41,7 +41,8 @@ export default function Login() {
     try {
       await login(email.trim(), password);
       navigate("/dashboard");
-    } catch (err) {
+    }
+    catch (err) {
       if (err.code === "ECONNABORTED") {
         showError("Server terlalu lama merespons. Coba lagi.");
       } else if (!err.response) {
@@ -54,7 +55,8 @@ export default function Login() {
             "Login gagal. Periksa email dan password Anda.",
         );
       }
-    } finally {
+    }
+    finally {
       setLoading(false);
     }
   }

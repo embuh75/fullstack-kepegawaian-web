@@ -39,11 +39,15 @@ class UserController
 
         if ($_FILES) {
             $upload = new Upload()->uploadImage('foto', 'pengguna');
+
+            if (!$upload['success']) {
+                Response::error($upload['error']);
+            }
+
             $data['foto'] = $upload['fileName'];
         }
 
         $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
-        unset($data['confirm_password']);
 
         $result = $pengguna->create($data);
         unset($result['password']);
@@ -64,7 +68,7 @@ class UserController
         $per_page = (int)($_GET['per_page'] ?? 10);
         $search = (string)($_GET['search'] ?? '');
 
-        $query = PenggunaModel::query();
+        $query = PenggunaModel::query()->where('role', '!=', 'admin');
 
         // cari nama
         if ($search) {
@@ -137,7 +141,7 @@ class UserController
         if ($user['foto']) {
             $user['foto'] = [
                 'fileName' => $user['foto'],
-                'path' => $_ENV['APP_URL'] . '/uploads/foto/pengguna/' . $user['foto']
+                'path' => $_ENV['APP_URL'] . '/uploads/pengguna/' . $user['foto']
             ];
         }
 
@@ -167,18 +171,16 @@ class UserController
         // update gambar jika ada dan masukin ke db
         if ($_FILES) {
 
-            if ($pengguna['foto']) {
-                Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);
-            }
-
             $fileName = new Upload()->uploadImage('foto', 'pengguna');
 
-            if (!$fileName['success'] == true) {
-                Response::error('Validasi foto gagal.', $fileName['error']);
+            if (!$fileName['success']) {
+                Response::error($fileName['error']);
             }
 
             $validatedData['foto'] = $fileName['fileName'];
         }
+
+        if ($pengguna['foto']) Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);
 
         $pengguna->update($validatedData);
 
@@ -194,14 +196,15 @@ class UserController
         $user = AuthMiddleware::authenticate();
         RoleMiddleware::isAdmin($user);
 
-        $model = new PenggunaModel();
-        $pengguna = $model->find($id);
+        $pengguna = PenggunaModel::find($id);
 
         if (!$pengguna) {
             Response::error('Pengguna tidak ditemukan.', null, 404);
         }
 
-        $model->destroy($id);
+        if ($pengguna['foto']) Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);
+
+        $pengguna->destroy($id);
 
         Response::success('Data jabatan berhasil dihapus.');
     }

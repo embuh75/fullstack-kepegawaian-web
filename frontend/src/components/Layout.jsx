@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, React } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import useRipple from "../hooks/useRipple";
@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   { to: "/pegawai", label: "Data Pegawai", icon: IconUsers },
   { to: "/jabatan", label: "Jabatan", icon: IconBriefcase },
   { to: "/mapel", label: "Mata Pelajaran", icon: IconBook },
+  { to: "/pengguna", label: "Manajemen Pengguna", icon: IconUsers },
 ];
 
 export default function Layout() {
@@ -29,8 +30,10 @@ export default function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [menuRipples, addMenuRipple] = useRipple();
+  const [profileRiples, addProfileRiple] = useRipple();
 
   // tutup drawer otomatis setiap pindah halaman
+  // oxlint-disable-next-line react/set-state-in-effect react/exhaustive-effect-dependencies
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
   function handleLogout() {
@@ -40,7 +43,7 @@ export default function Layout() {
 
   const activeLabel =
     NAV_ITEMS.find((n) => location.pathname.startsWith(n.to))?.label ??
-    "Dashboard";
+    "Profile";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -107,15 +110,22 @@ export default function Layout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold leading-tight text-slate-700">
-                {user?.nama}
-              </p>
-              <p className="text-xs capitalize leading-tight text-slate-400">
-                {user?.role}
-              </p>
-            </div>
-            <Avatar name={user?.nama} size={38} />
+            <button
+              onPointerDown={addProfileRiple}
+              onClick={() => navigate("/profile")}
+              className="pressable flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+            >
+              <div className="hidden text-right sm:block">
+                <p className="text-sm font-semibold leading-tight text-slate-700">
+                  {user?.nama}
+                </p>
+                <p className="text-xs capitalize leading-tight text-emerald-500">
+                  {user?.role}
+                </p>
+              </div>
+              <Avatar name={user?.nama} src={user?.foto?.path} size={38} />
+              {profileRiples}
+            </button>
           </div>
         </header>
 
@@ -181,7 +191,9 @@ function SidebarContent({ user, onLogout, onNavigate }) {
   const activeIndex = NAV_ITEMS.findIndex((n) =>
     location.pathname.startsWith(n.to),
   );
+  const navigate = useNavigate();
   const [logoutRipples, addLogoutRipple] = useRipple();
+  const [profileRiples, addProfileRiple] = useRipple();
 
   return (
     <>
@@ -218,7 +230,13 @@ function SidebarContent({ user, onLogout, onNavigate }) {
             </span>
           )}
 
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => {
+            if (item.to === "/pengguna") {
+              return user?.role === "admin";
+            }
+
+            return true;
+          }).map((item) => (
             <NavItem key={item.to} {...item} onNavigate={onNavigate} />
           ))}
         </div>
@@ -226,15 +244,25 @@ function SidebarContent({ user, onLogout, onNavigate }) {
 
       <div className="border-t border-slate-100 p-3">
         <div className="mb-2 flex items-center gap-3 rounded-lg px-2 py-2">
-          <Avatar name={user?.nama} size={36} />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-700">
-              {user?.nama}
-            </p>
-            <p className="truncate text-xs capitalize text-slate-400">
-              {user?.email}
-            </p>
-          </div>
+          <button
+            onPointerDown={addProfileRiple}
+            onClick={() => navigate("/profile")}
+            className="text-left pressable flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+          >
+            <Avatar name={user?.nama} src={user?.foto?.path} size={36} />
+            <div className="min-w-0">
+              <p className="truncate text-md font-semibold text-slate-700">
+                {user?.nama}
+              </p>
+              <p className="truncate text-xs py-0.5 text-blue-500">
+                {user?.email}
+              </p>
+              <p className="truncate text-xs capitalize text-emerald-500">
+                {user?.role}
+              </p>
+            </div>
+            {profileRiples}
+          </button>
         </div>
         <button
           onClick={onLogout}

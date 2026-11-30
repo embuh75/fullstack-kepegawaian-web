@@ -11,7 +11,7 @@ class MapelValidator
         $validator = ValidatorFactory::make();
 
         $validation = $validator->make($data, [
-            'nama' => 'required|min:5|max:50',
+            'nama' => 'required|min:1|max:50',
             'kode' => 'required|min:1|max:5|unique:mata_pelajarans,kode'
         ]);
         $validation->validate();
