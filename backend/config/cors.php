@@ -4,6 +4,7 @@ function setCorsHeaders() {
   $allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:5174',
+    $_ENV['CORS_ALLOWED_ORIGINS']
   ];
 
   $origin = $_SERVER['HTTP_ORIGIN'] ?? '';

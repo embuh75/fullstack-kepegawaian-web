@@ -19,7 +19,7 @@ export default function UserUpdateForm({ user }) {
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [fotoPreview, setFotoPreview] = useState(user.foto.path);
+  const [fotoPreview, setFotoPreview] = useState(user.foto?.path);
   const [fotoFile, setFotoFile] = useState(null);
 
   const fileInputRef = useRef(null);

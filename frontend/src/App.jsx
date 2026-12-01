@@ -12,7 +12,6 @@ import Jabatan from "./pages/Jabatan";
 import Mapel from "./pages/Mapel";
 import Pegawai from "./pages/Pegawai";
 import Profile from "./pages/Profile";
-import NotFound from "./pages/NotFound";
 import Pengguna from "./pages/Pengguna";
 
 export default function App() {
@@ -33,8 +32,8 @@ export default function App() {
                 <Route path="/profile" element={<Profile />} />
               </Route>
             </Route>
-
-            <Route path="/*" element={<NotFound />} />
+            
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>
