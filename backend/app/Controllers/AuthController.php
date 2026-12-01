@@ -175,8 +175,8 @@ class AuthController
             if ($currentUser['foto']) Upload::deleteFile('uploads/pengguna/' . $currentUser['foto']);
         }
 
-        if ($validatedData['password']) {
-            $validatedData['password'] = password_hash($validatedData['password'], PASSWORD_DEFAULT);
+        if ($validatedData['new_password']) {
+            $validatedData['password'] = password_hash($validatedData['new_password'], PASSWORD_DEFAULT);
         }
 
         $currentUser->update($validatedData);

@@ -44,6 +44,9 @@ class AuthValidator
         if (array_key_exists('password', $data)) {
             $rules['password'] = 'required|min:5|max:150';
         }
+        if (array_key_exists('new_password', $data)) {
+            $rules['new_password'] = 'required|min:5|max:150';
+        }
         if (array_key_exists('role', $data)) {
             $rules['role'] = 'in:admin,user|default:user';
         }
