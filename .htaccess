@@ -1,0 +1,25 @@
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Teruskan header Authorization ke PHP
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Foto: layani file langsung (harus di atas aturan /api)
+    RewriteRule ^(?:api/v1/)?uploads/(.*)$ backend/public/uploads/$1 [END]
+
+    # 1. Request /api diteruskan ke pintu masuk backend
+    RewriteRule ^api/ backend/public/index.php [END]
+
+    # 2. Blokir akses langsung ke folder backend (termasuk .env di dalamnya)
+    RewriteRule ^backend(/|$) - [F,L]
+
+    # 3. File atau folder yang memang ada (assets, dll.) dilayani apa adanya
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 4. Selain itu diteruskan ke React
+    RewriteRule ^ index.html [L]
+</IfModule>
