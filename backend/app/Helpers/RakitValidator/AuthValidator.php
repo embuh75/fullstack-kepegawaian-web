@@ -41,7 +41,7 @@ class AuthValidator
         if (array_key_exists('whatsapp', $data)) {
             $rules['whatsapp'] = ['required', 'regex:/^(08|628|\+628)[0-9]{7,11}$/', 'unique:pengguna,whatsapp,' . $id];
         }
-        if (array_key_exists('new_password', $data)) {
+        if (array_key_exists('password', $data)) {
             $rules['password'] = 'required|min:5|max:150';
         }
         if (array_key_exists('role', $data)) {

@@ -178,9 +178,13 @@ class UserController
             }
 
             $validatedData['foto'] = $fileName['fileName'];
+
+            if ($pengguna['foto']) Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);
         }
 
-        if ($pengguna['foto']) Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);
+        if ($validatedData['password']) {
+            $validatedData['password'] = password_hash($validatedData['password'], PASSWORD_DEFAULT);
+        }
 
         $pengguna->update($validatedData);
 
