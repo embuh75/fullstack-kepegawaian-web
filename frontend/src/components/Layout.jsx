@@ -204,11 +204,16 @@ function SidebarContent({ user, onLogout, onNavigate }) {
           className="h-10 w-10 shrink-0 object-contain"
         />
         <div className="min-w-0">
-          <p className="truncate text-sm font-extrabold leading-tight text-slate-800">
-            SMA Muhammadiyah
-          </p>
+          <div className="pb-1">
+            <p className="truncate text-sm font-extrabold leading-tight text-slate-800">
+              SMA Muhammadiyah
+            </p>
+            <p className="truncate text-sm font-extrabold leading-tight text-slate-800">
+              Sokaraja
+            </p>
+          </div>
           <p className="truncate text-xs text-slate-400">
-            Sokaraja &middot; Kepegawaian
+            SIM &middot; Kepegawaian
           </p>
         </div>
       </div>

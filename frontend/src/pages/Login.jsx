@@ -1,3 +1,4 @@
+// oxlint-disable react/purity
 import { useState, React } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -85,8 +86,7 @@ export default function Login() {
             />
           </span>
           <div className="shine-text">
-            <p className="text-sm font-bold leading-tight">SMA Muhammadiyah</p>
-            <p className="text-xs">Sokaraja</p>
+            <p className="text-sm font-bold leading-tight">SMA Muhammadiyah Sokaraja</p>
           </div>
         </div>
 

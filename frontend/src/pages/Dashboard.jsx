@@ -49,7 +49,7 @@ export default function Dashboard() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   // Sapaan dan tanggal cukup dihitung sekali per kunjungan halaman
   const greeting = useMemo(() => sapaan(), []);

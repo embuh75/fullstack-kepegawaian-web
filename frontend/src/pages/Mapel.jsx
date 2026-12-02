@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, React } from "react";
-import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import * as mapelServices from "../services/mapelService";
 
@@ -30,7 +29,6 @@ const MAPEL_FORM = {
 };
 
 export default function Mapel() {
-  const { user } = useAuth();
   const toast = useToast();
 
   const [all, setAll] = useState([]);
@@ -70,7 +68,7 @@ export default function Mapel() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

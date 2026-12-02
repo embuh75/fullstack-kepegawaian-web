@@ -8,19 +8,17 @@
 // Define Base Path
 define('BASE_PATH', dirname(__DIR__));
 
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
 // Load env PERTAMA sebelum apapun
 require_once BASE_PATH . '/config/env.php';
 
 // Error reporting — otomatis berdasarkan APP_ENV
-if (true) {
-    error_reporting(E_ALL);
+$appEnv = $_ENV['APP_ENV'];
+
+if ($appEnv === 'production') {
+    error_reporting(E_ALL & ~E_DEPRECATED);
     ini_set('display_errors', 1);
 } else {
-    error_reporting(0);
+    error_reporting(E_ALL & ~E_DEPRECATED);
     ini_set('display_errors', 0);
     ini_set('log_errors', 1);
 }
@@ -79,9 +77,9 @@ $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $scriptName = dirname($_SERVER['SCRIPT_NAME']);
 if ($scriptName !== '/' && $scriptName !== '\\') {
     // Jika diakses melalui subfolder (termasuk /public), base path adalah scriptName itu sendiri
-    $appBasePath = $scriptName; 
+    $appBasePath = $scriptName;
     $basePath = str_replace('\\', '/', $appBasePath);
-    
+
     // Jika masih ada '/' di akhir, hapus
     $basePath = rtrim($basePath, '/');
 
