@@ -111,7 +111,7 @@ class UserController
             ]
         ];
 
-        Response::success($data, 'Data pegawai berhasil diambil.');
+        Response::success($data, 'Data pengguna berhasil diambil.');
     }
 
     /**
@@ -136,7 +136,7 @@ class UserController
             $user['email_verified_at'],
         );
 
-        if (!$user) Response::error('Data pegawai tidak ditemukan.', null, 404);
+        if (!$user) Response::error('Data pengguna tidak ditemukan.', null, 404);
 
         if ($user['foto']) {
             $user['foto'] = [
@@ -145,7 +145,7 @@ class UserController
             ];
         }
 
-        Response::success($user, 'Data pegawai berhasil ditemukan.');
+        Response::success($user, 'Data pengguna berhasil ditemukan.');
     }
 
     public function update(int $id)
@@ -157,7 +157,7 @@ class UserController
 
         // cari pegawai yang mau diupdate
         $pengguna = PenggunaModel::find($id);
-        if (!$pengguna) Response::error('Data pegawai tidak ditemukan.', null, 404);
+        if (!$pengguna) Response::error('Data pengguna tidak ditemukan.', null, 404);
 
         // Validasi
         $validator = new AuthValidator()->update($data, $id);
@@ -188,7 +188,7 @@ class UserController
 
         $pengguna->update($validatedData);
 
-        Response::success($validatedData, 'Data pegawai berhasil diperbarui.');
+        Response::success($validatedData, 'Data pengguna berhasil diperbarui.');
     }
 
     /**
@@ -210,6 +210,6 @@ class UserController
 
         $pengguna->destroy($id);
 
-        Response::success('Data jabatan berhasil dihapus.');
+        Response::success('Data pengguna berhasil dihapus.');
     }
 };

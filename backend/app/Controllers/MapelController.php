@@ -17,8 +17,8 @@ class MapelController
         AuthMiddleware::authenticate();
 
         // Validasi input
-        // $data = json_decode(file_get_contents('php://input'),true) ?? [];
-        $validator = new MapelValidator()->create($_POST);
+        $data = json_decode(file_get_contents('php://input'),true) ?? [];
+        $validator = new MapelValidator()->create($data);
 
         if ($validator->fails()) {
             Response::error('Validasi gagal.', $validator->errors()->firstOfAll());
