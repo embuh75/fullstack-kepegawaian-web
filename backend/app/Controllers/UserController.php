@@ -10,7 +10,7 @@ namespace App\Controllers;
 use App\Helpers\Response;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
-use App\Helpers\RakitValidator\AuthValidator;
+use App\Helpers\RakitValidator\UserValidator;
 use App\Models\PenggunaModel;
 use App\Helpers\Upload;
 
@@ -28,10 +28,10 @@ class UserController
         $pengguna = new PenggunaModel();
 
         // Validasi input
-        $validator = new AuthValidator()->register($_POST);
+        $validator = new UserValidator()->register($_POST);
 
         if ($validator->fails()) {
-            Response::error('Validasi gagal.', $validator->errors()->firstOfAll(), 400);
+            Response::error('Validasi gagal.', $validator->errors()->firstOfAll());
         }
 
         // siapkan data dan masukan db
@@ -41,7 +41,7 @@ class UserController
             $upload = new Upload()->uploadImage('foto', 'pengguna');
 
             if (!$upload['success']) {
-                Response::error($upload['error']);
+                Response::error('Terjadi Kesalahan Saat Mengunggah File.', $upload['error']);
             }
 
             $data['foto'] = $upload['fileName'];
@@ -50,8 +50,9 @@ class UserController
         $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
 
         $result = $pengguna->create($data);
-        unset($result['password']);
 
+        // Respon
+        unset($result['password']);
         Response::success($result, 'Registrasi pengguna berhasil.');
     }
 
@@ -68,6 +69,7 @@ class UserController
         $per_page = (int)($_GET['per_page'] ?? 10);
         $search = (string)($_GET['search'] ?? '');
 
+        // hanya list yang bukan admin
         $query = PenggunaModel::query()->where('role', '!=', 'admin');
 
         // cari nama
@@ -79,15 +81,7 @@ class UserController
 
         $items = array_map(function ($item) {
             // buang data yg gak perlu tampilin ke client
-            unset(
-                $item['password'],
-                $item['created_at'],
-                $item['updated_at'],
-                $item['deleted_at'],
-                $item['status_aktif'],
-                $item['last_login_at'],
-                $item['email_verified_at'],
-            );
+            unset($item['password']);
 
             if ($item['foto']) {
                 $item['foto'] = [
@@ -99,7 +93,6 @@ class UserController
             return $item;
         }, $pagination->items());
 
-
         $data = [
             'items' => $items,
             'pagination' => [
@@ -110,6 +103,9 @@ class UserController
                 'has_more' => $pagination->hasMorePages(),
             ]
         ];
+
+        if ($search && !$data['items']) Response::error("data user tidak ditemukan.", "NOT FOUND", 404);
+        // if (!$pagination->hasMorePages()) // lakukan sesuatu ketika halaman melebihi maksimal;
 
         Response::success($data, 'Data pengguna berhasil diambil.');
     }
@@ -125,18 +121,7 @@ class UserController
 
         $user = new PenggunaModel()->find($id);
 
-        // buang data yg gak perlu tampilin ke client
-        unset(
-            $user['password'],
-            $user['created_at'],
-            $user['updated_at'],
-            $user['deleted_at'],
-            $user['status_aktif'],
-            $user['last_login_at'],
-            $user['email_verified_at'],
-        );
-
-        if (!$user) Response::error('Data pengguna tidak ditemukan.', null, 404);
+        if (!$user) Response::error('Data pengguna tidak ditemukan.', 'NOT FOUND', 404);
 
         if ($user['foto']) {
             $user['foto'] = [
@@ -145,6 +130,8 @@ class UserController
             ];
         }
 
+        // Respon
+        unset($user['password']);
         Response::success($user, 'Data pengguna berhasil ditemukan.');
     }
 
@@ -157,10 +144,10 @@ class UserController
 
         // cari pegawai yang mau diupdate
         $pengguna = PenggunaModel::find($id);
-        if (!$pengguna) Response::error('Data pengguna tidak ditemukan.', null, 404);
+        if (!$pengguna) Response::error('Data pengguna tidak ditemukan.', 'NOT FOUND', 404);
 
         // Validasi
-        $validator = new AuthValidator()->update($data, $id);
+        $validator = new UserValidator()->update($data, $id);
 
         if ($validator->fails()) {
             Response::error('Validasi gagal.', $validator->errors()->firstOfAll());
@@ -168,13 +155,17 @@ class UserController
 
         $validatedData = $validator->getValidatedData();
 
+        if ($validatedData['password']) {
+            $validatedData['password'] = password_hash($validatedData['password'], PASSWORD_DEFAULT);
+        }
+
         // update gambar jika ada dan masukin ke db
         if ($_FILES) {
 
             $fileName = new Upload()->uploadImage('foto', 'pengguna');
 
             if (!$fileName['success']) {
-                Response::error($fileName['error']);
+                Response::error('Terjadi Kesalahan Saat Mengunggah File.', $fileName['error']);
             }
 
             $validatedData['foto'] = $fileName['fileName'];
@@ -182,12 +173,10 @@ class UserController
             if ($pengguna['foto']) Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);
         }
 
-        if ($validatedData['password']) {
-            $validatedData['password'] = password_hash($validatedData['password'], PASSWORD_DEFAULT);
-        }
-
         $pengguna->update($validatedData);
 
+        // Respon
+        unset($validatedData['password']);
         Response::success($validatedData, 'Data pengguna berhasil diperbarui.');
     }
 
@@ -203,7 +192,7 @@ class UserController
         $pengguna = PenggunaModel::find($id);
 
         if (!$pengguna) {
-            Response::error('Pengguna tidak ditemukan.', null, 404);
+            Response::error('Pengguna tidak ditemukan.', 'NOT FOUND', 404);
         }
 
         if ($pengguna['foto']) Upload::deleteFile('uploads/pengguna/' . $pengguna['foto']);

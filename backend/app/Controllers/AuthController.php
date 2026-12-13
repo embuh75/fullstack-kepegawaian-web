@@ -10,6 +10,7 @@ namespace App\Controllers;
 use App\Helpers\Response;
 use App\Middleware\AuthMiddleware;
 use App\Helpers\RakitValidator\AuthValidator;
+use App\Helpers\RakitValidator\UserValidator;
 use App\Models\PenggunaModel;
 use App\Helpers\Upload;
 
@@ -22,67 +23,21 @@ class AuthController
     public function login(): void
     {
         $data = json_decode(file_get_contents('php://input'), true) ?? [];
-        // $data = $_POST;
 
         // Validasi input
         $validator = new AuthValidator()->login($data);
 
         if ($validator->fails()) {
-            Response::error('Validasi gagal.', $validator->errors()->firstOfAll(), 400);
-        }
-
-        $email = $data['email'] ?? '';
-        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-        $db = getDB();
-
-        // batas percobaan login
-        $maxAttempts = $_ENV['AUTH_MAX_ATTEMPT'] ?? 15;
-        $lockoutDurationMinutes = $_ENV['AUTH_COOLDOWN'] ?? 2;
-
-        // Cek jumlah percobaan login gagal dalam 15 menit terakhir
-        $stmt = $db->prepare(
-            "SELECT COUNT(*) as attempts 
-           FROM login_attempts 
-           WHERE (email = :email OR ip_address = :ip)
-           AND attempted_at > DATE_SUB(NOW(), INTERVAL $lockoutDurationMinutes MINUTE)"
-        );
-        $stmt->execute([
-            'email' => $email,
-            'ip' => $ipAddress
-        ]);
-        $result = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-        if ($result && $result['attempts'] >= $maxAttempts) {
-            Response::error("Terlalu banyak percobaan login. Silakan coba lagi dalam {$lockoutDurationMinutes} menit.", null, 429);
+            Response::error('Validasi gagal.', $validator->errors()->firstOfAll());
         }
 
         // Cari pengguna
-        $penggunaModel = new PenggunaModel();
-        $pengguna = $penggunaModel->where('email', $email)->first();
+        $pengguna = PenggunaModel::where('email', $data['email'])->first();
 
         if (!$pengguna || !password_verify($data['password'], $pengguna['password'])) {
-            // Jika login gagal, catat percobaan
-            $stmt = $db->prepare(
-                "INSERT INTO login_attempts (email, ip_address) VALUES (:email, :ip)"
-            );
-            $stmt->execute([
-                'email' => $email,
-                'ip' => $ipAddress
-            ]);
 
             Response::error('Email atau password salah.', null, 401);
         }
-
-        if ($pengguna['deleted_at'] !== null) {
-            Response::error('Akun Anda telah dihapus oleh Admin.', null, 401);
-        }
-
-        // Jika login berhasil, hapus riwayat percobaan
-        $stmt = $db->prepare("DELETE FROM login_attempts WHERE email = :email");
-        $stmt->execute(['email' => $email]);
-
-        $pengguna->last_login_at = date('Y-m-d H:i:s');
-        $pengguna->save();
 
         // Generate JWT token
         $token = AuthMiddleware::generateToken([
@@ -111,9 +66,8 @@ class AuthController
     public function me(): void
     {
         try {
-            $userData = AuthMiddleware::authenticate();
-            $penggunaModel = new PenggunaModel();
-            $user = $penggunaModel->find($userData->id);
+            $id = AuthMiddleware::authenticate()->id;
+            $user = PenggunaModel::find($id);
 
             if (!$user) {
                 Response::error('User tidak ditemukan', null, 404);
@@ -131,7 +85,10 @@ class AuthController
                     'email' => $user['email'],
                     'whatsapp' => $user['whatsapp'],
                     'role' => $user['role'],
-                    'status_aktif' => $user['status_aktif']
+                    'status_aktif' => $user['status_aktif'],
+                    'last_login' => $user['last_login_at'],
+                    'created_at' => $user['created_at'],
+                    'updated_at' => $user['updated_at'],
                 ]
             ];
 
@@ -149,12 +106,7 @@ class AuthController
         [$data, $_FILES] = request_parse_body();
 
         // Validasi
-        $validator = new AuthValidator()->update($data, $userId);
-
-        // validasi password saat ini
-        if (!password_verify($data['current_password'], $currentUser['password'])) {
-            Response::error('Password saat ini salah.', null, 401);
-        }
+        $validator = new UserValidator()->update($data, $userId);
 
         if ($validator->fails()) {
             Response::error('Validasi gagal.', $validator->errors()->firstOfAll());
@@ -168,10 +120,11 @@ class AuthController
             $fileName = new Upload()->uploadImage('foto', 'pengguna');
 
             if (!$fileName['success']) {
-                Response::error($fileName['error']);
+                Response::error('Terjadi Kesalahan Saat Mengunggah File.', $fileName['error']);
             }
 
             $validatedData['foto'] = $fileName['fileName'];
+
             if ($currentUser['foto']) Upload::deleteFile('uploads/pengguna/' . $currentUser['foto']);
         }
 
@@ -179,8 +132,15 @@ class AuthController
             $validatedData['password'] = password_hash($validatedData['new_password'], PASSWORD_DEFAULT);
         }
 
+        // validasi password saat ini
+        if (!password_verify($data['current_password'], $currentUser['password'])) {
+            Response::error('Password saat ini salah.', null, 401);
+        }
+
         $currentUser->update($validatedData);
 
+        // Respon
+        unset($validatedData['password']);
         Response::success($validatedData, 'Data pegawai berhasil diperbarui.');
     }
 }
